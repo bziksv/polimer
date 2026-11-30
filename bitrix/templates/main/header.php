@@ -18,13 +18,8 @@ $noh1    = $pages[1] == 'personal' || $pages[1] == 'price' || ($pages[1] == 'cat
 <html lang="ru">
 	<head>
 		<title><?$APPLICATION->ShowTitle()?></title>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js"></script>
-		<!-- JavaScript -->
-		<script src="//cdn.jsdelivr.net/alertifyjs/1.10.0/alertify.min.js"></script>
-		<!-- CSS -->
-		<link rel="stylesheet" href="//cdn.jsdelivr.net/alertifyjs/1.10.0/css/alertify.min.css"/>
-		<!-- Default theme -->
-		<link rel="stylesheet" href="//cdn.jsdelivr.net/alertifyjs/1.10.0/css/themes/default.min.css"/>
+		<script src="/js/alertify.min.js"></script>
+		<link rel="stylesheet" href="/css/alertify.min.css"/>
 
 		<?
 		$APPLICATION->ShowHead();
