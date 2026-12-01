@@ -107,13 +107,14 @@
 		return ok;
 	}
 
-	$(document).on('submit', FORM_SEL, function (e) {
-		if (!validateForm($(this))) {
+	// Validate before Bitrix's form-level submit listener starts its AJAX wait indicator.
+	// Delegated bubbling validation runs too late: it cancels the request after showWait.
+	document.addEventListener('submit', function (e) {
+		if ($(e.target).is(FORM_SEL) && !validateForm($(e.target))) {
 			e.preventDefault();
 			e.stopImmediatePropagation();
-			return false;
 		}
-	});
+	}, true);
 
 	$(document).on('change input', FORM_SEL + ' input, ' + FORM_SEL + ' select, ' + FORM_SEL + ' textarea', function () {
 		var $el = $(this);
