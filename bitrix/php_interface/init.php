@@ -241,30 +241,51 @@ function polimerGetSearchProductSortPrice(array $productItem)
 
 function polimerSortSearchProductsByAvailabilityAndPrice(array $products, $query = '')
 {
-    $availableProducts = [];
-    $orderProducts = [];
-    $unavailableProducts = [];
+    if (empty($products))
+        return $products;
 
+    $sectionIds = [];
     foreach ($products as $productItem)
     {
-        $stockStatus = $productItem['STOCK_STATUS'] ?? 'unavailable';
-
-        if ($stockStatus === 'available')
-            $availableProducts[] = $productItem;
-        elseif ($stockStatus === 'order')
-            $orderProducts[] = $productItem;
-        else
-            $unavailableProducts[] = $productItem;
+        $sectionId = (int)($productItem['SECTION_ID'] ?? 0);
+        if ($sectionId > 0)
+            $sectionIds[] = $sectionId;
     }
+    $sectionNames = polimerLoadSearchSectionNames($sectionIds);
 
     $query = trim((string)$query);
-    $sortByRelevanceAndPrice = static function (array $left, array $right) use ($query): int {
+    $stockRank = static function (array $productItem): int {
+        $stockStatus = $productItem['STOCK_STATUS'] ?? 'unavailable';
+        if ($stockStatus === 'available')
+            return 0;
+        if ($stockStatus === 'order')
+            return 1;
+
+        return 2;
+    };
+
+    usort($products, static function (array $left, array $right) use ($query, $sectionNames, $stockRank): int {
+        // Сначала основные товары, потом комплектующие.
+        $accLeft = polimerIsAccessorySearchProduct($left, $sectionNames) ? 1 : 0;
+        $accRight = polimerIsAccessorySearchProduct($right, $sectionNames) ? 1 : 0;
+        if ($accLeft !== $accRight)
+            return $accLeft <=> $accRight;
+
+        $stockCompare = $stockRank($left) <=> $stockRank($right);
+        if ($stockCompare !== 0)
+            return $stockCompare;
+
         if ($query !== '')
         {
             $relCompare = polimerScoreSearchNameRelevance($left['NAME'] ?? '', $query)
                 <=> polimerScoreSearchNameRelevance($right['NAME'] ?? '', $query);
             if ($relCompare !== 0)
                 return $relCompare;
+
+            $leadCompare = polimerSearchLeadingWordRank($left['NAME'] ?? '', $query)
+                <=> polimerSearchLeadingWordRank($right['NAME'] ?? '', $query);
+            if ($leadCompare !== 0)
+                return $leadCompare;
         }
 
         $priceCompare = polimerGetSearchProductSortPrice($left) <=> polimerGetSearchProductSortPrice($right);
@@ -272,13 +293,9 @@ function polimerSortSearchProductsByAvailabilityAndPrice(array $products, $query
             return $priceCompare;
 
         return strcmp((string)($left['NAME'] ?? ''), (string)($right['NAME'] ?? ''));
-    };
+    });
 
-    usort($availableProducts, $sortByRelevanceAndPrice);
-    usort($orderProducts, $sortByRelevanceAndPrice);
-    usort($unavailableProducts, $sortByRelevanceAndPrice);
-
-    return array_merge($availableProducts, $orderProducts, $unavailableProducts);
+    return array_values($products);
 }
 
 function polimerNormalizePropValue($value)
@@ -1105,6 +1122,11 @@ function polimerBuildSearchSectionsFromProducts(array $products, $noPhoto = '/bi
     }
 
     usort($sections, static function ($a, $b) {
+        $accA = polimerIsAccessorySearchLabel($a['NAME'] ?? '') ? 1 : 0;
+        $accB = polimerIsAccessorySearchLabel($b['NAME'] ?? '') ? 1 : 0;
+        if ($accA !== $accB)
+            return $accA <=> $accB;
+
         if ($a['COUNT'] !== $b['COUNT'])
             return $b['COUNT'] <=> $a['COUNT'];
 
@@ -1647,9 +1669,34 @@ function polimerSearchCatalogByTokens($query, $iblockId = IBLOCK_CATALOG, $limit
  * 0 — точное совпадение, 1 — целое слово, 2 — начало слова,
  * 3 — подстрока в имени, 4 — в имени нет (попал из текста/поиска).
  */
+/**
+ * 0 — первое слово названия совпадает с первым словом запроса (тип товара: «Водонагреватель …»),
+ * 1 — запрос встречается не в начале («Кран водонагреватель …»).
+ * Используется как тай-брейк при равной релевантности.
+ */
+function polimerSearchLeadingWordRank($name, $query)
+{
+    $queryLower = mb_strtolower(trim(polimerNormalizeSearchQueryEncoding($query)));
+    $tokens = polimerSplitSearchTokens($queryLower, 2);
+    if (empty($tokens))
+        return 1;
+
+    // Имя из выдачи может содержать подсветку <b>…</b>
+    $nameLower = mb_strtolower(trim(strip_tags(polimerNormalizeSearchQueryEncoding($name))));
+    if (!preg_match('/^[\p{L}\p{N}]+/u', $nameLower, $m))
+        return 1;
+
+    // Основа слова без окончания: «водонагреватель» → «водонагревате» (ловит «водонагреватели»).
+    $token = $tokens[0];
+    $stemLen = max(4, mb_strlen($token) - 2);
+    $stem = mb_substr($token, 0, $stemLen);
+
+    return mb_strpos($m[0], $stem) === 0 ? 0 : 1;
+}
+
 function polimerScoreSearchNameRelevance($name, $query)
 {
-    $nameLower = mb_strtolower(trim(polimerNormalizeSearchQueryEncoding($name)));
+    $nameLower = mb_strtolower(trim(strip_tags(polimerNormalizeSearchQueryEncoding($name))));
     $queryLower = mb_strtolower(trim(polimerNormalizeSearchQueryEncoding($query)));
     if ($queryLower === '' || $nameLower === '')
         return 4;
@@ -1693,6 +1740,65 @@ function polimerScoreSearchNameRelevance($name, $query)
     return $worst;
 }
 
+/**
+ * Раздел/название относится к комплектующим, а не к основному товару.
+ */
+function polimerIsAccessorySearchLabel($text)
+{
+    $text = mb_strtolower(trim(polimerNormalizeSearchQueryEncoding((string)$text)));
+    if ($text === '')
+        return false;
+
+    return (bool)preg_match(
+        '/комплектующ|запасн(?:ые|ая|ых|ой)?\s+част|запчаст|арматур|для\s+подключен|крепеж\w*\s+для|пробк\w*\s+для\s+радиатор/u',
+        $text
+    );
+}
+
+/**
+ * Товар — комплектующее (по разделу и/или типовому названию).
+ *
+ * @param array<int,string> $sectionNamesById
+ */
+function polimerIsAccessorySearchProduct(array $product, array $sectionNamesById = [])
+{
+    $sectionId = (int)($product['SECTION_ID'] ?? 0);
+    if ($sectionId > 0 && !empty($sectionNamesById[$sectionId]) && polimerIsAccessorySearchLabel($sectionNamesById[$sectionId]))
+        return true;
+
+    $name = trim(strip_tags((string)($product['NAME'] ?? '')));
+    if ($name === '')
+        return false;
+
+    return (bool)preg_match(
+        '/^(?:комплект\s+(?:гаек|пробок|крепления|подключения)|кисть\s+радиатор|кронштейн|мембрана\s+для|штуцер\s+для|отвод\s+из\s+бак|крышка\s+для\s+бак|клапан\s+\S*\s*радиатор|запорн\w*\s+радиатор|ручн\w*\s+радиатор|заглушка\b.*радиатор|узел\s+нижнего\s+подключения|шаровой\s+кран\s+для\s+радиатор)/ui',
+        $name
+    );
+}
+
+/**
+ * @param array<int> $sectionIds
+ * @return array<int,string>
+ */
+function polimerLoadSearchSectionNames(array $sectionIds)
+{
+    $sectionIds = array_values(array_unique(array_filter(array_map('intval', $sectionIds))));
+    if (empty($sectionIds) || !CModule::IncludeModule('iblock'))
+        return [];
+
+    $names = [];
+    $res = CIBlockSection::GetList(
+        [],
+        ['ID' => $sectionIds, 'IBLOCK_ID' => IBLOCK_CATALOG],
+        false,
+        ['ID', 'NAME']
+    );
+    while ($row = $res->Fetch())
+        $names[(int)$row['ID']] = (string)$row['NAME'];
+
+    return $names;
+}
+
 function polimerRankCatalogIdsByQuery(array $ids, $query)
 {
     $ids = array_values(array_filter(array_map('intval', $ids)));
@@ -1700,22 +1806,40 @@ function polimerRankCatalogIdsByQuery(array $ids, $query)
         return $ids;
 
     $names = [];
+    $sectionIds = [];
     $res = CIBlockElement::GetList(
         [],
         ['ID' => $ids, 'IBLOCK_ID' => IBLOCK_CATALOG],
         false,
         false,
-        ['ID', 'NAME']
+        ['ID', 'NAME', 'IBLOCK_SECTION_ID']
     );
     while ($row = $res->Fetch())
-        $names[(int)$row['ID']] = (string)$row['NAME'];
+    {
+        $id = (int)$row['ID'];
+        $names[$id] = (string)$row['NAME'];
+        $sectionIds[$id] = (int)($row['IBLOCK_SECTION_ID'] ?? 0);
+    }
 
+    $sectionNames = polimerLoadSearchSectionNames(array_values($sectionIds));
     $orderIndex = array_flip($ids);
-    usort($ids, static function ($a, $b) use ($names, $query, $orderIndex) {
+    usort($ids, static function ($a, $b) use ($names, $sectionIds, $sectionNames, $query, $orderIndex) {
+        $productA = ['NAME' => $names[$a] ?? '', 'SECTION_ID' => $sectionIds[$a] ?? 0];
+        $productB = ['NAME' => $names[$b] ?? '', 'SECTION_ID' => $sectionIds[$b] ?? 0];
+        $accA = polimerIsAccessorySearchProduct($productA, $sectionNames) ? 1 : 0;
+        $accB = polimerIsAccessorySearchProduct($productB, $sectionNames) ? 1 : 0;
+        if ($accA !== $accB)
+            return $accA <=> $accB;
+
         $scoreA = polimerScoreSearchNameRelevance($names[$a] ?? '', $query);
         $scoreB = polimerScoreSearchNameRelevance($names[$b] ?? '', $query);
         if ($scoreA !== $scoreB)
             return $scoreA <=> $scoreB;
+
+        $leadA = polimerSearchLeadingWordRank($names[$a] ?? '', $query);
+        $leadB = polimerSearchLeadingWordRank($names[$b] ?? '', $query);
+        if ($leadA !== $leadB)
+            return $leadA <=> $leadB;
 
         return ($orderIndex[$a] ?? 0) <=> ($orderIndex[$b] ?? 0);
     });
