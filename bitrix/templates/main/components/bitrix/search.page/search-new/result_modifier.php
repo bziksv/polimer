@@ -58,6 +58,11 @@ if ($query !== '' && !empty($productIds))
 	else
 	{
 		usort($arResult['SECTIONS'], static function ($a, $b) use ($query) {
+			$accA = polimerIsAccessorySearchLabel($a['NAME'] ?? '') ? 1 : 0;
+			$accB = polimerIsAccessorySearchLabel($b['NAME'] ?? '') ? 1 : 0;
+			if ($accA !== $accB)
+				return $accA <=> $accB;
+
 			$scoreA = polimerScoreSearchNameRelevance($a['NAME'] ?? '', $query);
 			$scoreB = polimerScoreSearchNameRelevance($b['NAME'] ?? '', $query);
 			if ($scoreA !== $scoreB)

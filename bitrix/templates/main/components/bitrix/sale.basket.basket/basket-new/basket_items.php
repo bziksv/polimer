@@ -62,7 +62,7 @@ if ($normalCount > 0)
 					<div class="l-cell name">
 						<a href="<?=$arItem['DETAIL_PAGE_URL']?>" class="plink"><?=$arItem['NAME']?></a>
 					</div>
-					<div class="l-cell price"><div class="txt pr">Цена</div><span><?=$arItem['FULL_PRICE']?></span> &#8381;</div>
+					<div class="l-cell price"><div class="txt pr">Цена</div><span><?=!empty($arItem['FULL_PRICE_FORMATED']) ? $arItem['FULL_PRICE_FORMATED'] : $arItem['PRICE_FORMATED']?></span></div>
 					<div class="l-cell sale"><div class="txt sl">Скидка</div><span><?=$arItem['DISCOUNT_PRICE_PERCENT_FORMATED']?></span></div>
 					<div class="l-cell quan">
 						<div class="txt qn">Кол-во</div>
