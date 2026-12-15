@@ -37,7 +37,7 @@ use Bitrix\Main\ModuleManager;
                 $arCurSection = array();
                 if (Loader::includeModule("iblock"))
                 {
-                    $dbRes = CIBlockSection::GetList(array(), $arFilter, false, array("ID", "NAME", "UF_HIDDEN_SUBSECTION", "UF_TAG_MENU", "UF_ON_H1", "UF_H1"));
+                    $dbRes = CIBlockSection::GetList(array(), $arFilter, false, array("ID", "UF_HIDDEN_SUBSECTION", "UF_TAG_MENU"));
 
                     if(defined("BX_COMP_MANAGED_CACHE"))
                     {
@@ -165,32 +165,21 @@ use Bitrix\Main\ModuleManager;
 
     <div class="ct__content">
 		<?php
-		// Подменный H1 раздела (UF_H1): если заполнен — он, иначе стандартный title шаблона.
-		$polimerSectionH1 = '';
-		if (!empty($arCurSection['UF_H1']))
+		global $sotbitFilterResult;
+		$smartFilterPath = (string)($arResult['VARIABLES']['SMART_FILTER_PATH'] ?? '');
+		$polimerIsFilterH1 = ($smartFilterPath !== '' && $smartFilterPath !== 'clear');
+		if (!$polimerIsFilterH1 && !empty($sotbitFilterResult) && is_array($sotbitFilterResult))
 		{
-			$polimerSectionH1 = trim((string)$arCurSection['UF_H1']);
+			$sefSet = (string)($sotbitFilterResult['SEF_SET_FILTER_URL'] ?? '');
+			$sefDel = (string)($sotbitFilterResult['SEF_DEL_FILTER_URL'] ?? '');
+			$polimerIsFilterH1 = ($sefSet !== '' && $sefDel !== '' && $sefSet !== $sefDel);
 		}
-		elseif (!empty($arSect['UF_H1']))
-		{
-			$polimerSectionH1 = trim((string)$arSect['UF_H1']);
-		}
-		if ($polimerSectionH1 !== '')
-		{
-			$APPLICATION->SetTitle($polimerSectionH1);
-		}
-		$polimerH1Tag = ($arCurSection['UF_ON_H1'] || $arResult["VARIABLES"]["SMART_FILTER_PATH"] || $polimerSectionH1 !== '') ? 'h1' : 'div';
 		?>
-		<<?=$polimerH1Tag?> class="h1"><?php
-			if ($polimerSectionH1 !== '')
-			{
-				echo htmlspecialcharsbx($polimerSectionH1);
-			}
-			else
-			{
-				$APPLICATION->ShowTitle(false, true);
-			}
-		?></<?=$polimerH1Tag?>>
+		<?php if ($polimerIsFilterH1): ?>
+			<h1 class="h1"><?php $APPLICATION->ShowTitle(false, true); ?></h1>
+		<?php elseif ($polimerCategoryH1 !== ''): ?>
+			<h1 class="h1"><?= htmlspecialcharsbx($polimerCategoryH1) ?></h1>
+		<?php endif; ?>
 
         <?
         if(!$arCurSection['UF_HIDDEN_SUBSECTION']){
