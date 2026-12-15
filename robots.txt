@@ -15,7 +15,6 @@ Disallow: *utm
 Disallow: /bitrix/
 Disallow: /basket/
 Disallow: /workshop/
-Disallow: /about/
 Disallow: /constructor/
 Disallow: /*?print=
 Disallow: /*&print=
@@ -97,6 +96,11 @@ Allow: /*.jpg
 Allow: /*.jpeg
 Allow: /*.png
 Allow: /*.gif
+Allow: /upload/*.webp
+Allow: /upload/*.jpg
+Allow: /upload/*.jpeg
+Allow: /upload/*.png
+Allow: /upload/*.gif
 ################################
 #котлы неиспользуемые кВТ
 Disallow: /catalog/kotly/2-5/
@@ -132,7 +136,6 @@ Disallow: /service/return/
 Disallow: /sale-dev/
 Disallow: /compare/
 Disallow: /ordercheck/
-Disallow: /sale/
 ################################
 Clean-param: utm_source&utm_medium&utm_term&utm_content&utm_campaign&yclid&gclid&_openstat&from /
 Sitemap: https://polimer-vrn.ru/sitemap.xml
