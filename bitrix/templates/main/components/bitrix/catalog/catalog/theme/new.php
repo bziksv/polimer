@@ -37,7 +37,7 @@ use Bitrix\Main\ModuleManager;
                 $arCurSection = array();
                 if (Loader::includeModule("iblock"))
                 {
-                    $dbRes = CIBlockSection::GetList(array(), $arFilter, false, array("ID", "UF_HIDDEN_SUBSECTION", "UF_TAG_MENU", "UF_ON_H1"));
+                    $dbRes = CIBlockSection::GetList(array(), $arFilter, false, array("ID", "UF_HIDDEN_SUBSECTION", "UF_TAG_MENU"));
 
                     if(defined("BX_COMP_MANAGED_CACHE"))
                     {
@@ -164,11 +164,22 @@ use Bitrix\Main\ModuleManager;
     </div>
 
     <div class="ct__content">
-		<? if($arCurSection['UF_ON_H1'] || $arResult["VARIABLES"]["SMART_FILTER_PATH"]):?>
-			<h1 class="h1"><? $APPLICATION->ShowTitle(false, true); ?></h1>
-		<? else: ?>
-        	<div class="h1"><? $APPLICATION->ShowTitle(false, true); ?></div>
-		<? endif; ?>
+		<?php
+		global $sotbitFilterResult;
+		$smartFilterPath = (string)($arResult['VARIABLES']['SMART_FILTER_PATH'] ?? '');
+		$polimerIsFilterH1 = ($smartFilterPath !== '' && $smartFilterPath !== 'clear');
+		if (!$polimerIsFilterH1 && !empty($sotbitFilterResult) && is_array($sotbitFilterResult))
+		{
+			$sefSet = (string)($sotbitFilterResult['SEF_SET_FILTER_URL'] ?? '');
+			$sefDel = (string)($sotbitFilterResult['SEF_DEL_FILTER_URL'] ?? '');
+			$polimerIsFilterH1 = ($sefSet !== '' && $sefDel !== '' && $sefSet !== $sefDel);
+		}
+		?>
+		<?php if ($polimerIsFilterH1): ?>
+			<h1 class="h1"><?php $APPLICATION->ShowTitle(false, true); ?></h1>
+		<?php elseif ($polimerCategoryH1 !== ''): ?>
+			<h1 class="h1"><?= htmlspecialcharsbx($polimerCategoryH1) ?></h1>
+		<?php endif; ?>
 
         <?
         if(!$arCurSection['UF_HIDDEN_SUBSECTION']){

@@ -1,4 +1,8 @@
 <?php
+if ($polimerCategoryH1 !== ''): ?>
+	<h1 class="h1"><?= htmlspecialcharsbx($polimerCategoryH1) ?></h1>
+<?php endif;
+
 $sectionID = $APPLICATION->IncludeComponent(
     "bitrix:catalog.section.list",
     "",

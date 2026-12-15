@@ -42,17 +42,45 @@ if(empty($_REQUEST['PAGE_ELEMENT_COUNT'])){
 			}
 
 
-            $arFilter = array('IBLOCK_ID' => $arParams["IBLOCK_ID"],"CODE" => $arResult['VARIABLES']['SECTION_CODE']);
-            $rsSect = CIBlockSection::GetList(Array("SORT"=>"ASC"),$arFilter,false,
+            $arFilter = array(
+                'IBLOCK_ID' => $arParams['IBLOCK_ID'],
+                'ACTIVE' => 'Y',
+                'GLOBAL_ACTIVE' => 'Y',
+            );
+            $sectionId = (int)($arResult['VARIABLES']['SECTION_ID'] ?? 0);
+            $sectionCode = (string)($arResult['VARIABLES']['SECTION_CODE'] ?? '');
+            if ($sectionId > 0)
+            {
+                $arFilter['ID'] = $sectionId;
+            }
+            elseif ($sectionCode !== '')
+            {
+                $arFilter['=CODE'] = $sectionCode;
+            }
+            $rsSect = CIBlockSection::GetList(
+                array('SORT' => 'ASC'),
+                $arFilter,
+                false,
                 array(
+                    'NAME',
                     'UF_BROWSER_TITLE',
                     'UF_KEYWORDS',
                     'UF_META_DESCRIPTION',
                     'UF_SMART_SEO',
-                    'UF_SHOW_NEW'
+                    'UF_SHOW_NEW',
+                    'UF_H1',
                 )
             );
             $arSect = $rsSect->GetNext();
+
+            $polimerCategoryH1 = '';
+            if (is_array($arSect))
+            {
+                $ufH1 = trim((string)($arSect['~UF_H1'] ?? ''));
+                $polimerCategoryH1 = ($ufH1 !== '')
+                    ? $ufH1
+                    : (string)($arSect['~NAME'] ?? '');
+            }
 
             $arSelect = Array("ID");
             $arFilter = Array("IBLOCK_ID"=> $arParams['IBLOCK_ID'],"SECTION_CODE" => $arResult['VARIABLES']['SECTION_CODE'], "ACTIVE"=>"Y");
@@ -60,7 +88,7 @@ if(empty($_REQUEST['PAGE_ELEMENT_COUNT'])){
             if ($res->GetNextElement()) {
                 include_once('theme/new.php');
             } else {
-                if ($arSect['UF_SHOW_NEW']) {
+                if (!empty($arSect['UF_SHOW_NEW'])) {
                     include_once('theme/new.php');
                 } else {
                     include_once('theme/old.php');
