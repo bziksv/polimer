@@ -53,8 +53,20 @@ $this->setFrameMode(true);
 								<div class="tit"><?=$arItem['TITLE']['VALUE']?></div>
 							<? endif;?>
 							<? if($arItem['ING_PHONE']['VALUE']): ?>
-							<div class="txt phone">
-                                <a href="tel:<?=tel($arItem['ING_PHONE']['VALUE'])?>" class="phone_engineer"><?=$arItem['ING_PHONE']['VALUE']?></a>
+							<?php
+							$polimerIngPhoneFull = trim((string)$arItem['ING_PHONE']['VALUE']);
+							$polimerIngPhoneCode = '';
+							$polimerIngPhoneLocal = $polimerIngPhoneFull;
+							if (preg_match('/^(\+?\s*7\s*\(\d+\))\s*(.+)$/u', $polimerIngPhoneFull, $polimerIngPhoneParts)) {
+								$polimerIngPhoneCode = $polimerIngPhoneParts[1];
+								$polimerIngPhoneLocal = $polimerIngPhoneParts[2];
+							}
+							?>
+							<div class="txt phone phone--with-code">
+								<?php if ($polimerIngPhoneCode !== ''): ?>
+									<span class="phone-city-code"><?=htmlspecialcharsbx($polimerIngPhoneCode)?></span>
+								<?php endif; ?>
+                                <a href="tel:<?=tel($polimerIngPhoneFull)?>" class="phone_engineer"><?=htmlspecialcharsbx($polimerIngPhoneLocal)?></a>
                             </div>
 							<? endif;?>
 							<? if($arItem['ING_MAIL']['VALUE']): ?>
@@ -74,8 +86,20 @@ $this->setFrameMode(true);
 							<div class="tit stroma">Строительные<br>материалы, ворота<br>автоматика, рольставни</div>
 							<? endif;?>
 							<? if($arItem['STR_PHONE']['VALUE']): ?>
-							<div class="txt phone">
-                                <a href="tel:<?=tel($arItem['STR_PHONE']['VALUE'])?>" class="phone_building"><?=$arItem['STR_PHONE']['VALUE']?></a>
+							<?php
+							$polimerStrPhoneFull = trim((string)$arItem['STR_PHONE']['VALUE']);
+							$polimerStrPhoneCode = '';
+							$polimerStrPhoneLocal = $polimerStrPhoneFull;
+							if (preg_match('/^(\+?\s*7\s*\(\d+\))\s*(.+)$/u', $polimerStrPhoneFull, $polimerStrPhoneParts)) {
+								$polimerStrPhoneCode = $polimerStrPhoneParts[1];
+								$polimerStrPhoneLocal = $polimerStrPhoneParts[2];
+							}
+							?>
+							<div class="txt phone phone--with-code">
+								<?php if ($polimerStrPhoneCode !== ''): ?>
+									<span class="phone-city-code"><?=htmlspecialcharsbx($polimerStrPhoneCode)?></span>
+								<?php endif; ?>
+                                <a href="tel:<?=tel($polimerStrPhoneFull)?>" class="phone_building"><?=htmlspecialcharsbx($polimerStrPhoneLocal)?></a>
                             </div>
 							<? endif;?>
 							<? if($arItem['STR_MAIL']['VALUE']): ?>
