@@ -1530,14 +1530,16 @@ header .header__bottom.fixed .f_phone div {
 
 header .header__bottom.fixed .f_phone div p {
     margin: 0;
-    line-height: 1.25;
-    font-size: 0.9em;
+    line-height: 1.15;
+    font-size: 0.85em;
 }
 
 header .header__bottom.fixed .f_phone div p:first-child{
     color: #0358a6;
     font-weight: 600;
-    font-size: 1.2em;
+    font-size: 1.05em;
+    line-height: 1.15;
+    white-space: nowrap;
 }
 
 header .header__bottom.fixed .header__account {
