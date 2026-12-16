@@ -66,7 +66,7 @@ $this->setFrameMode(true);
 								<?php if ($polimerIngPhoneCode !== ''): ?>
 									<span class="phone-city-code"><?=htmlspecialcharsbx($polimerIngPhoneCode)?></span>
 								<?php endif; ?>
-                                <a href="tel:<?=tel($polimerIngPhoneFull)?>" class="phone_engineer"><?=htmlspecialcharsbx($polimerIngPhoneLocal)?></a>
+                                <a href="tel:<?=tel($polimerIngPhoneFull)?>" class="phone_engineer"><?=htmlspecialcharsbx($polimerIngPhoneFull)?></a>
                             </div>
 							<? endif;?>
 							<? if($arItem['ING_MAIL']['VALUE']): ?>
@@ -99,7 +99,7 @@ $this->setFrameMode(true);
 								<?php if ($polimerStrPhoneCode !== ''): ?>
 									<span class="phone-city-code"><?=htmlspecialcharsbx($polimerStrPhoneCode)?></span>
 								<?php endif; ?>
-                                <a href="tel:<?=tel($polimerStrPhoneFull)?>" class="phone_building"><?=htmlspecialcharsbx($polimerStrPhoneLocal)?></a>
+                                <a href="tel:<?=tel($polimerStrPhoneFull)?>" class="phone_building"><?=htmlspecialcharsbx($polimerStrPhoneFull)?></a>
                             </div>
 							<? endif;?>
 							<? if($arItem['STR_MAIL']['VALUE']): ?>

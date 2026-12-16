@@ -9,7 +9,7 @@ $polimerHeaderPhoneStr = (string)tplvar('phone_bottom_two');
             <table>
                 <tr>
                     <td style="padding: unset;">
-                        <a href="tel:<?=tel($polimerHeaderPhoneEng)?>" class="phone_engineer"><?= tplvar('phone_top_one', true);?></a>
+                        <a href="tel:<?=tel($polimerHeaderPhoneEng)?>" class="phone_engineer"><?= tplvar('phone_bottom_one', true);?></a>
                     </td>
                 </tr>
                 <tr>
@@ -17,7 +17,7 @@ $polimerHeaderPhoneStr = (string)tplvar('phone_bottom_two');
                 </tr>
                 <tr>
                     <td style="padding: unset;">
-                        <a href="tel:<?=tel($polimerHeaderPhoneStr)?>" class="phone_building"><?= tplvar('phone_top_two', true);?></a>
+                        <a href="tel:<?=tel($polimerHeaderPhoneStr)?>" class="phone_building"><?= tplvar('phone_bottom_two', true);?></a>
                     </td>
                 </tr>
                 <tr>
