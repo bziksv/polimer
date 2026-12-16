@@ -1530,16 +1530,14 @@ header .header__bottom.fixed .f_phone div {
 
 header .header__bottom.fixed .f_phone div p {
     margin: 0;
-    line-height: 1.15;
-    font-size: 0.85em;
+    line-height: 1.25;
+    font-size: 0.9em;
 }
 
 header .header__bottom.fixed .f_phone div p:first-child{
     color: #0358a6;
     font-weight: 600;
-    font-size: 1.05em;
-    line-height: 1.15;
-    white-space: nowrap;
+    font-size: 1.2em;
 }
 
 header .header__bottom.fixed .header__account {
@@ -13013,19 +13011,6 @@ a.pickup-stores__item .desc {
     background-size: 100%
 }
 
-.co__tabs .t-content .tab .col-text .txt.phone.phone--with-code {
-    white-space: nowrap;
-}
-
-.co__tabs .t-content .tab .col-text .txt.phone.phone--with-code .phone-city-code {
-    display: inline;
-    margin-right: 0.25em;
-}
-
-.co__tabs .t-content .tab .col-text .txt.phone.phone--with-code a {
-    display: inline;
-}
-
 .co__tabs .t-content .tab .col-text .tit {
     position: relative;
     margin-bottom: 30px;
@@ -15178,19 +15163,6 @@ footer .footer__top .footer__col .footer__list li {
     margin: 0;
     list-style: none;
     font-weight: 500
-}
-
-footer .footer__top .footer__col .footer__list li.footer__phone-line {
-    white-space: nowrap;
-}
-
-footer .footer__top .footer__col .footer__list li.footer__phone-line .phone-city-code {
-    display: inline;
-    margin-right: 0.25em;
-}
-
-footer .footer__top .footer__col .footer__list li.footer__phone-line a {
-    display: inline;
 }
 
 footer .footer__top .footer__col .footer__list li a {
