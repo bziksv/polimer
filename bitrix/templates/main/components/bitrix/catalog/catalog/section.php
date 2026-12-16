@@ -63,6 +63,7 @@ if(empty($_REQUEST['PAGE_ELEMENT_COUNT'])){
                 false,
                 array(
                     'NAME',
+                    'DESCRIPTION',
                     'UF_BROWSER_TITLE',
                     'UF_KEYWORDS',
                     'UF_META_DESCRIPTION',
