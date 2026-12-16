@@ -19,8 +19,14 @@
 							<div class="footer__title">Магазин в Воронеже</div>
 
 							<ul class="footer__list cl">
-								<li><a href="tel:<?=tel(tplvar('phone_bottom_one'));?>" class="phone_engineer"><?=tplvar('phone_bottom_one', true);?></a></li>
-								<li><a href="tel:<?=tel(tplvar('phone_bottom_two'));?>" class="phone_building"><?=tplvar('phone_bottom_two', true);?></a></li>
+								<li class="footer__phone-line">
+									<span class="phone-city-code"><?=tplvar('phone_top', true);?></span>
+									<a href="tel:<?=tel(tplvar('phone_bottom_one'));?>" class="phone_engineer"><?=tplvar('phone_top_one', true);?></a>
+								</li>
+								<li class="footer__phone-line">
+									<span class="phone-city-code"><?=tplvar('phone_top', true);?></span>
+									<a href="tel:<?=tel(tplvar('phone_bottom_two'));?>" class="phone_building"><?=tplvar('phone_top_two', true);?></a>
+								</li>
 								<li><a href="/contacts/">Ильюшина, д.10Б</a></li>
 							</ul>
 							<p>Мы в социальных сетях:</p>

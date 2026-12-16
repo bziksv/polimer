@@ -13011,6 +13011,19 @@ a.pickup-stores__item .desc {
     background-size: 100%
 }
 
+.co__tabs .t-content .tab .col-text .txt.phone.phone--with-code {
+    white-space: nowrap;
+}
+
+.co__tabs .t-content .tab .col-text .txt.phone.phone--with-code .phone-city-code {
+    display: inline;
+    margin-right: 0.25em;
+}
+
+.co__tabs .t-content .tab .col-text .txt.phone.phone--with-code a {
+    display: inline;
+}
+
 .co__tabs .t-content .tab .col-text .tit {
     position: relative;
     margin-bottom: 30px;
@@ -15163,6 +15176,19 @@ footer .footer__top .footer__col .footer__list li {
     margin: 0;
     list-style: none;
     font-weight: 500
+}
+
+footer .footer__top .footer__col .footer__list li.footer__phone-line {
+    white-space: nowrap;
+}
+
+footer .footer__top .footer__col .footer__list li.footer__phone-line .phone-city-code {
+    display: inline;
+    margin-right: 0.25em;
+}
+
+footer .footer__top .footer__col .footer__list li.footer__phone-line a {
+    display: inline;
 }
 
 footer .footer__top .footer__col .footer__list li a {
