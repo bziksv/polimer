@@ -91,7 +91,7 @@
 					<div class="footer__bottom cl">
 
 						<noindex><p style="font-size: .857em;">Наш сайт использует <a href="/info/polimer-politika-cookie/" rel="nofollow">cookies</a> для работоспособности и сбора статистики: с их помощью мы анализируем пользовательскую активность, улучшаем работу сайта и делаем рекламу более релевантной. Оставаясь на сайте, вы даёте <a href="/info/polimer-soglasie-obrabotki-pd/" rel="nofollow">согласие на обработку персональных данных</a> и принимаете <a href="/info/polimer-politika-personalnyh-dannyh/" rel="nofollow">Политику обработки персональных данных</a>. Также применяются <a href="/info/polimer-pravila-rekomendatelnyh-tehnologiy/" rel="nofollow">рекомендательные технологии</a>. Сохранение cookies можно отключить в настройках браузера в любой момент.</p></noindex>
-						<div class="footer__copyright">© 2006 — <?=date("Y");?>. Полимер.</div>
+						<div class="footer__copyright">© 2007 — <?=date("Y");?>. Полимер.</div>
 						
 						<div class="footer__studio">
 
