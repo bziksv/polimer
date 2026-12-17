@@ -59,8 +59,9 @@
 							<div class="footer__title">Каталог</div>
 							<div class="cl">
 								<ul class="footer__list footer__list--50">
-									<li><a href="/catalog/inzhenernaya_santekhnika_otoplenie_vodoprovod_kanalizatsiya/">Инженерная сантехника</a></li>
-									<li><a href="/catalog/stroitelnye_materialy/">Строительные материалы</a></li>
+									<li><a href="/catalog/inzhenernaya_santekhnika/">Инженерная сантехника</a></li>
+									<li><a href="/catalog/stroitelno_otdelochnye_materialy/">Строительные материалы</a></li>
+									<li><a href="/catalog/Vorota-avtomatika-rolstavni/">Ворота</a></li>
 								</ul>
 							</div>
 							<?

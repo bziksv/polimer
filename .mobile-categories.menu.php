@@ -18,7 +18,7 @@ $aMenuLinks = Array(
     ),    
 	Array(
         "Ворота,<br> автоматика,<br> рольставни",
-        "/catalog/avtomatika/",
+        "/catalog/Vorota-avtomatika-rolstavni/",
         Array(),
         Array(),
         ""
