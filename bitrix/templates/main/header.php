@@ -413,7 +413,7 @@ $noh1    = $pages[1] == 'personal' || $pages[1] == 'price' || ($pages[1] == 'cat
                             <li class="maincategory maincategory--2 cl">
                                 <a href="/catalog/stroitelno_otdelochnye_materialy/">
                                     <span class="img"></span>
-                                    <span class="name">Cтроительные<br> материалы</span>
+                                    <span class="name">Строительные<br> материалы</span>
                                 </a>
                             </li>
                             <li class="maincategory maincategory--3 cl">
