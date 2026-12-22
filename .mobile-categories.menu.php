@@ -10,7 +10,7 @@ $aMenuLinks = Array(
     ),
 
     Array(
-        "Cтроительные<br> материалы",
+        "Строительные<br> материалы",
         "/catalog/stroitelno_otdelochnye_materialy/",
         Array(),
         Array(),
