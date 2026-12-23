@@ -3,7 +3,7 @@
 > Интернет-магазин на 1С-Битрикс (polimer-vrn.ru).
 > Документ поддерживается агентом: при изменениях в проекте — **обновлять этот файл**.
 
-Последнее обновление: 2026-11-24 (поиск: лимит одинаковой фразы, статистика фраз выключена)
+Последнее обновление: 2026-12-23 (раздел «Новости» и копирайт 2007 — текущий год)
 
 ## 1. Окружения
 
@@ -39,7 +39,7 @@ polimer/
 | | |
 |---|---|
 | CMS | 1С-Битрикс (ядро с prod 2026-10-28): catalog **26.300.100**, sale **26.400.0**, iblock **26.0.0** |
-| PHP | **8.3** (`short_open_tag=On` — обязательно) |
+| PHP | **8.3.36** на prod и dev (`short_open_tag=On` — обязательно). Модуль `zip` включён в `/opt/php83/conf.d/zip.ini`. Roundcube и phpMyAdmin панели тоже на **8.3.36**: пул `fastpanel2-apps`, сокет `/var/run/fastpanel2-apps.sock`, drop-in `/etc/systemd/system/fastpanel2-apps.service.d/php82-bailout.conf`. |
 | БД | MySQL, схема `polimer_vrn_r_db` |
 | Конфиг БД | `bitrix/.settings.php`, `bitrix/php_interface/dbconn.php` |
 
@@ -199,13 +199,42 @@ fail2ban-client set sshd addignoreip 185.117.0.100
 
 ### Статика: короткий 404
 
-`local/nginx/static-missing-404.conf` подключён в vhost prod и dev (`/etc/nginx/fastpanel2-available/polimer-vrn.ru/`). Отсутствующие `jpg/png/gif/webp/svg/css/js/ico/woff` nginx закрывает сам (`try_files =404`). В Apache и в страницу «не найдено» Битрикса такие запросы не попадают. Файл, который есть на диске, по-прежнему отдаёт nginx. `pdf`, `xml`, `zip` и остальные типы из старого списка по-прежнему идут в `@fallback`.
+`local/nginx/static-missing-404.conf` подключён из `*.includes` prod и dev (`/etc/nginx/fastpanel2-sites/polimer-vrn.ru/`), чтобы смена PHP в FastPanel не снимала правило при перезаписи vhost. Отсутствующие `jpg/png/gif/webp/svg/css/js/ico/woff` nginx закрывает сам (`try_files =404`). В Apache и в страницу «не найдено» Битрикса такие запросы не попадают. Файл, который есть на диске, по-прежнему отдаёт nginx. `pdf`, `xml`, `zip` и остальные типы из старого списка по-прежнему идут в `@fallback`.
 
 ### Поиск: лимит одинаковой фразы
 
-`local/nginx/search-query-limit-zone.conf` подключён один раз до `server` в prod-vhost (зона общая для nginx). `local/nginx/search-query-limit.conf` подключён в vhost prod и dev. На `/search`, `/search/` и `/search/index.php` одна и та же фраза (`$arg_q`) пропускается примерно 2 раза в секунду, плюс короткий burst 4; дальше nginx отдаёт 503 и не зовёт Apache. Другая фраза считается отдельно. Пустой запрос не лимитируется.
+Зона `polimer_search_q` задана в `/etc/nginx/conf.d/polimer-search-zone.conf` (http-контекст, общая для nginx). Раньше она была только в prod-vhost: при смене PHP FastPanel перезаписывал vhost, зона пропадала, а dev продолжал ссылаться на неё — `nginx -t` падал с `zero size shared memory zone "polimer_search_q"`. `local/nginx/search-query-limit.conf` подключён из `*.includes` prod и dev. На `/search`, `/search/` и `/search/index.php` одна и та же фраза (`$arg_q`) пропускается примерно 2 раза в секунду, плюс короткий burst 4; дальше nginx отдаёт 503 и не зовёт Apache. Другая фраза считается отдельно. Пустой запрос не лимитируется.
 
 Запись фраз в `b_search_phrase` выключена: опция модуля search `stat_phrase=N` (`local/tools/disable-search-phrase-stat.php`). Сама таблица не очищалась.
+
+### Таймауты обмена 1С
+
+Шаг `mode=import` на dev обрывался с 504 ровно через 60 с. До 2026-12-22 директивы ниже не были заданы: nginx `proxy_*_timeout` и Apache `Timeout` работали по 60 с, `FcgidBusyTimeout` — 300 с. 2026-12-22 выставлено 600 с. Настройки действуют и на prod, и на dev.
+
+nginx, отдельно для каждого сайта:
+
+- prod: `/etc/nginx/fastpanel2-sites/polimer-vrn.ru/polimer-vrn.ru.includes`
+- dev: `/etc/nginx/fastpanel2-sites/polimer-vrn.ru/dev.polimer-vrn.ru.includes`
+
+```nginx
+proxy_connect_timeout 600;
+proxy_send_timeout 600;
+proxy_read_timeout 600;
+```
+
+Apache, общие для prod и dev:
+
+- `Timeout 600` в `/etc/httpd/conf.d/zz-polimer-timeout.conf`
+- `FcgidBusyTimeout 600` в `/etc/httpd/conf.d/zz-polimer-fcgid.conf`
+
+PHP сегодня не менялся. У prod и dev свои файлы, лимиты одинаковые: `post_max_size` и `upload_max_filesize` = `100M`, `memory_limit` = `1000M`, `max_execution_time` = `10800`.
+
+- prod: `/var/www/polimer-vrn.ru/data/php-bin/polimer-vrn.ru/php.ini`
+- dev: `/var/www/polimer-vrn.ru/data/php-bin/dev.polimer-vrn.ru/php.ini`
+
+Уже стояло и для обмена достаточно: nginx `client_max_body_size 100m`, `IPCCommTimeout 1800`, `FcgidMaxRequestLen 1073741824`. В Битриксе `1C_USE_ZIP = Y`, `1C_FILE_SIZE_LIMIT = 204800`, `1C_INTERVAL = 15`.
+
+`fastcgi_read_timeout` на обмен не влияет: nginx проксирует в Apache, а не в FastCGI. `FcgidProcessLifeTime` на обрыв шага обмена не влияет.
 
 ## 6. Запуск локально
 
@@ -322,6 +351,10 @@ rm -rf bitrix/cache/* bitrix/managed_cache/*
 | Проверка | `polimerVerifyGoogleRecaptcha()` — siteverify Google; без Secret — только «токен не пустой» |
 
 Актуальный Site Key (с 2026-07, ключ Дениса): `6LfAz1YtAAAAAMPXRZUxo38fvpz__MlOHs7DBA41`.
+
+### Раздел «Новости»
+
+Инфоблок **7** (`news`). Публичные страницы: `/news/` и `/news/#ELEMENT_CODE#/`. В верхнем меню пункт «Новости» стоит сразу после «О компании» (`.top.menu.php`). В `robots.txt` путь `/news/` пока закрыт.
 
 ### Файлы раздела оплаты (в git)
 

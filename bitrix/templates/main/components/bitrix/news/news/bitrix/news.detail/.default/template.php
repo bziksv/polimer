@@ -18,7 +18,7 @@ $this->setFrameMode(true);
         <?=$arResult["DISPLAY_ACTIVE_FROM"]?>
     <?endif;?>
 </div>
-<h1 class="title"><?=$arResult['PROPERTIES']['DETALI_TITLE']['VALUE']?></h1>
+<h1 class="title"><?=$arResult['PROPERTIES']['DETALI_TITLE']['VALUE'] ?: $arResult['NAME']?></h1>
 <div class="txt">
     <a href="<?=$arParams['SECTION_URL']?>" class="back2allnews"><span></span><span></span>Назад к списку новости</a>
 
