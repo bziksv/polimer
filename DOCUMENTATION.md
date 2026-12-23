@@ -236,6 +236,14 @@ PHP сегодня не менялся. У prod и dev свои файлы, ли
 
 `fastcgi_read_timeout` на обмен не влияет: nginx проксирует в Apache, а не в FastCGI. `FcgidProcessLifeTime` на обрыв шага обмена не влияет.
 
+### Папка обмена 1С на dev
+
+`upload/` у dev — симлинк на prod, поэтому `upload/1c_catalog` у них общий. Шаг `init` очищает эту папку, и обмен на одном сайте стирает архив, который в этот момент заливается на другой. 1С отвечает «Ошибка распаковки архива». 22.12.2026 так упали все 45 пакетов, у которых во время заливки на dev был `init` на prod.
+
+С 2026-12-23 `bitrix/admin/1c_exchange.php` для `type=catalog` на dev (определяется по `DOCUMENT_ROOT` = `dev.polimer-vrn.ru`) вызывает `bitrix:catalog.import.1c` с `USE_TEMP_DIR = Y`. Каждый `init` создаёт свою папку `upload/tmp/BXTEMP-…/1c_catalog/`, общий `upload/1c_catalog` dev больше не трогает. На prod и для остальных типов обмена файл подключает штатный `bitrix/modules/sale/admin/1c_exchange.php`.
+
+Копии askaron (`upload/1c_catalog_copy_askaron_pro1c`) с dev больше не пишутся: модуль берёт файлы только из `upload/1c_catalog`.
+
 ## 6. Запуск локально
 
 ```bash
