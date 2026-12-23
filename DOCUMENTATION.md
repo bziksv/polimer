@@ -32,7 +32,7 @@ polimer/
 ```
 
 Локаль: общий nginx gateway на `:80` (`projects/.dev-gateway/sites/polimer-vrn.conf` + 1-diesel master).  
-`upload/` лежит в `dev.polimer-vrn.ru/upload/`. На сервере `dev.polimer-vrn.ru/upload` — симлинк на `../polimer-vrn.ru/upload`.
+`upload/` лежит в `dev.polimer-vrn.ru/upload/`. На сервере у dev с 2026-12-23 своя папка `upload/`: копия prod без папок обмена 1С и `tmp`. До этого был симлинк на `../polimer-vrn.ru/upload`.
 
 ## 3. Платформа
 
@@ -128,7 +128,7 @@ Env: `.local/db.env` (активные значения + закомментир
 | Dev | `dev.polimer-vrn.ru` | `/var/www/polimer-vrn.ru/data/www/dev.polimer-vrn.ru` | `dev` | `root:root` |
 | Prod | `polimer-vrn.ru` | `/var/www/polimer-vrn.ru/data/www/polimer-vrn.ru` | `main` | `polimer-vrn.ru:polimer-vrn.ru` |
 
-`upload/` на dev — симлинк на `../polimer-vrn.ru/upload` (общая папка медиа).
+`upload/` на dev — своя папка (с 2026-12-23), не симлинк. Новые файлы prod на dev сами не появляются; докопировать: `rsync -a --exclude=/1c_catalog/ --exclude=/1c_catalog_copy_askaron_pro1c/ --exclude=/tmp/ polimer-vrn.ru/upload/ dev.polimer-vrn.ru/upload/` из `/var/www/polimer-vrn.ru/data/www`.
 
 ### Вход с Mac без пароля
 
@@ -238,11 +238,9 @@ PHP сегодня не менялся. У prod и dev свои файлы, ли
 
 ### Папка обмена 1С на dev
 
-`upload/` у dev — симлинк на prod, поэтому `upload/1c_catalog` у них общий. Шаг `init` очищает эту папку, и обмен на одном сайте стирает архив, который в этот момент заливается на другой. 1С отвечает «Ошибка распаковки архива». 22.12.2026 так упали все 45 пакетов, у которых во время заливки на dev был `init` на prod.
+Пока `upload/` у dev был симлинком на prod, `upload/1c_catalog` был общим. Шаг `init` очищает эту папку, и обмен на одном сайте стирал архив, который в этот момент заливался на другой. 1С отвечала «Ошибка распаковки архива». 22.12.2026 так упали все 45 пакетов, у которых во время заливки на dev был `init` на prod.
 
-С 2026-12-23 `bitrix/admin/1c_exchange.php` для `type=catalog` на dev (определяется по `DOCUMENT_ROOT` = `dev.polimer-vrn.ru`) вызывает `bitrix:catalog.import.1c` с `USE_TEMP_DIR = Y`. Каждый `init` создаёт свою папку `upload/tmp/BXTEMP-…/1c_catalog/`, общий `upload/1c_catalog` dev больше не трогает. На prod и для остальных типов обмена файл подключает штатный `bitrix/modules/sale/admin/1c_exchange.php`.
-
-Копии askaron (`upload/1c_catalog_copy_askaron_pro1c`) с dev больше не пишутся: модуль берёт файлы только из `upload/1c_catalog`.
+С 2026-12-23 у dev своя папка `upload/`, поэтому `upload/1c_catalog` и копии askaron у dev и prod раздельные. `bitrix/admin/1c_exchange.php` штатный.
 
 ## 6. Запуск локально
 
