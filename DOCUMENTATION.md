@@ -125,7 +125,7 @@ Env: `.local/db.env` (активные значения + закомментир
 
 | Сайт | Домен | Каталог | Ветка git | Владелец файлов |
 |---|---|---|---|---|
-| Dev | `dev.polimer-vrn.ru` | `/var/www/polimer-vrn.ru/data/www/dev.polimer-vrn.ru` | `dev` | `root:root` |
+| Dev | `dev.polimer-vrn.ru` | `/var/www/polimer-vrn.ru/data/www/dev.polimer-vrn.ru` | `dev` | `polimer-vrn.ru:polimer-vrn.ru` |
 | Prod | `polimer-vrn.ru` | `/var/www/polimer-vrn.ru/data/www/polimer-vrn.ru` | `main` | `polimer-vrn.ru:polimer-vrn.ru` |
 
 `upload/` на dev — своя папка (с 2026-12-23), не симлинк. Новые файлы prod на dev сами не появляются; докопировать: `rsync -a --exclude=/1c_catalog/ --exclude=/1c_catalog_copy_askaron_pro1c/ --exclude=/tmp/ polimer-vrn.ru/upload/ dev.polimer-vrn.ru/upload/` из `/var/www/polimer-vrn.ru/data/www`.
@@ -297,6 +297,7 @@ git push origin dev
 ssh root@83.220.173.130
 cd /var/www/polimer-vrn.ru/data/www/dev.polimer-vrn.ru
 git pull origin dev
+find . ! -user polimer-vrn.ru -exec chown -h polimer-vrn.ru:polimer-vrn.ru {} +
 rm -rf bitrix/cache/* bitrix/managed_cache/*
 ```
 
