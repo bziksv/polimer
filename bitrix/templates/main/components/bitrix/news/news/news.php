@@ -12,6 +12,7 @@
 /** @var CBitrixComponent $component */
 $this->setFrameMode(true);
 ?>
+<div class="h1">Новости</div>
 
 <?if($arParams["USE_RSS"]=="Y"):?>
 	<?
