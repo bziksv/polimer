@@ -51,6 +51,12 @@ php_value max_execution_time 10800
   #php_value mbstring.internal_encoding UTF-8
 </IfModule>
 
+# 2026-12-24: демо-страницы eshop → рабочие разделы
+Redirect 301 /about/contacts/ /contacts/
+Redirect 301 /about/delivery/ /delivery/
+Redirect 301 /about/howto/ /payment/
+Redirect 301 /about/guaranty/ /vozvrat/
+
 Redirect 301 /articles/plastic-pipes/ /articles/plastikovye-truby/
 Redirect 301 /articles/polyethylene-pipes/ /articles/polijetilenovye-truby/
 Redirect 301 /articles/pipes-for-heating/ /articles/truby-dlja-otoplenija/
