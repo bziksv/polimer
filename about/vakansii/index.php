@@ -4,6 +4,7 @@ $APPLICATION->SetPageProperty("description", "Открытые вакансии 
 $APPLICATION->SetPageProperty("title", "Вакансии ООО \"Полимер\"");
 $APPLICATION->SetTitle("Вакансии");
 ?>
+<h1><?$APPLICATION->ShowTitle(false);?></h1>
 
 <strong><span style="font-size: 14pt;">Менеджер по продажам инженерной сантехники, котельного и газового оборудования</span></strong><br>
 <p><b><i>Место работы: город Воронеж, ул. Ильюшина, 10б</i></b></p>
