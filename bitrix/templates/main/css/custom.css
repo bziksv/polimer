@@ -565,6 +565,20 @@ div.discount {
 
 /* Article related products: adaptive cards in the 300px right column */
 @media screen and (min-width: 1020px) {
+	.pc__articles-also .pc__vertical-carousel .vc-title {
+		position: static;
+		top: auto;
+		left: auto;
+		width: auto;
+		max-width: 100%;
+		margin: 0 0 10px;
+	}
+
+	.pc__articles-also .pc__vertical-carousel .vc-title:empty {
+		display: none;
+		margin: 0;
+	}
+
 	.pc__articles-also .pc__vertical-carousel .vc-shell {
 		padding: 50px 0;
 	}
