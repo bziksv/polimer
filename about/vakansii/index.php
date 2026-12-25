@@ -1,5 +1,7 @@
 <?
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
+$APPLICATION->SetPageProperty("description", "Открытые вакансии в компании ООО \"Полимер\"");
+$APPLICATION->SetPageProperty("title", "Вакансии ООО \"Полимер\"");
 $APPLICATION->SetTitle("Вакансии");
 ?>
 
