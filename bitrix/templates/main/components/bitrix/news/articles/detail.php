@@ -84,19 +84,26 @@ $this->setFrameMode(true);
         }
         ?>
 
-        <? if($arProps['ADD_PROD']['VALUE']): ?>
-        <div class="pc__articles-also">
+        <?
+        $arAlsoItems = [];
+        if (!empty($arProps['ADD_PROD']['VALUE'])) {
+            $rsAlsoItems = GetIBlockElementList(21, $arProps['ADD_PROD']['VALUE'], Array("SORT" => "ASC"), 50);
+            while ($arAlsoItem = $rsAlsoItems->GetNext()) {
+                $arAlsoItems[] = $arAlsoItem;
+            }
+        }
+        $alsoCount = count($arAlsoItems);
+        ?>
+        <? if ($alsoCount > 0): ?>
+        <div class="pc__articles-also <?=($alsoCount > 3 ? 'is-carousel' : 'is-static')?>" data-count="<?=$alsoCount?>">
             <div class="pc__vertical-carousel">
                 <div class="vc-shell">
                     <div class="vc-title"><?=$arProps['TOP_TITLE']['VALUE']?></div>
                     <div class="vc-block">
-                        <?
-                        $arItems = GetIBlockElementList(21, $arProps['ADD_PROD']['VALUE'], Array("SORT" => "ASC"), 50);
-                        while($arItem = $arItems->GetNext()){
-                        ?>
+                        <? foreach ($arAlsoItems as $arItem): ?>
                             <div>
                                 <div class="item cl">
-                                    <a href="<?=$arItem['DETAIL_PAGE_URL']?>"><span><img src="<?=resizeImage($arItem['PREVIEW_PICTURE'], 150, 150)?>" alt="<?=$arItem['NAME']?>"></span></a>
+                                    <a class="pic" href="<?=$arItem['DETAIL_PAGE_URL']?>"><span><img src="<?=resizeImage($arItem['PREVIEW_PICTURE'], 150, 150)?>" alt="<?=$arItem['NAME']?>"></span></a>
                                     <div class="cost"><span><?=price($arItem['ID']);?></span> &#8381;</div>
                                     <a href="<?=$arItem['DETAIL_PAGE_URL']?>" class="txt"><?=$arItem['NAME']?></a>
 
@@ -107,9 +114,7 @@ $this->setFrameMode(true);
                                     <? endif; ?>
                                 </div>
                             </div>
-                            <?
-                        }
-                        ?>
+                        <? endforeach; ?>
                     </div>
                     <div class="vc-ctrl"></div>
                 </div>
