@@ -562,3 +562,111 @@ div.discount {
 
 /* sticky-header CLS spacer */
 .header__bottom-spacer{display:block;width:100%;pointer-events:none;visibility:hidden;}
+
+/* Article related products: adaptive cards in the 300px right column */
+@media screen and (min-width: 1020px) {
+	.pc__articles-also .pc__vertical-carousel .vc-shell {
+		padding: 50px 0;
+	}
+
+	.pc__articles-also.is-static .pc__vertical-carousel .vc-shell {
+		padding: 0;
+	}
+
+	.pc__articles-also.is-static .pc__vertical-carousel .vc-ctrl {
+		display: none;
+	}
+
+	.pc__articles-also .pc__vertical-carousel .vc-shell .vc-block {
+		height: auto;
+		overflow: hidden;
+	}
+
+	.pc__articles-also.is-carousel .pc__vertical-carousel .vc-shell .vc-block {
+		height: 504px;
+	}
+
+	.pc__articles-also .pc__vertical-carousel .vc-shell .vc-block .item {
+		display: grid;
+		grid-template-columns: 92px minmax(0, 1fr);
+		grid-template-areas:
+			"pic name"
+			"pic cost"
+			"pic cart";
+		align-items: center;
+		column-gap: 8px;
+		row-gap: 6px;
+		height: 168px;
+		padding: 10px 10px 10px 8px;
+		box-sizing: border-box;
+		overflow: hidden;
+	}
+
+	.pc__articles-also .pc__vertical-carousel .vc-shell .vc-block .item a.pic {
+		grid-area: pic;
+		float: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 92px;
+		height: 92px;
+	}
+
+	.pc__articles-also .pc__vertical-carousel .vc-shell .vc-block .item a.pic span {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		height: 100%;
+	}
+
+	.pc__articles-also .pc__vertical-carousel .vc-shell .vc-block .item a.pic span img {
+		display: block;
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: 100%;
+		margin: 0;
+		object-fit: contain;
+	}
+
+	.pc__articles-also .pc__vertical-carousel .vc-shell .vc-block .item a.txt {
+		grid-area: name;
+		float: none;
+		display: -webkit-box;
+		width: auto;
+		max-height: 60px;
+		overflow: hidden;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		font: 400 13px/20px 'roboto', sans-serif;
+	}
+
+	.pc__articles-also .pc__vertical-carousel .vc-shell .vc-block .item .cost {
+		grid-area: cost;
+		float: none;
+		position: static;
+		width: auto;
+		bottom: auto;
+		text-align: left;
+		font: 400 15px/18px 'roboto', sans-serif;
+	}
+
+	.pc__articles-also .pc__vertical-carousel .vc-shell .vc-block .item .add2cart {
+		grid-area: cart;
+		position: static;
+		left: auto;
+		bottom: auto;
+		display: inline-block;
+		width: 132px;
+		max-width: 100%;
+		height: 36px;
+		padding-left: 26px;
+		font: 500 13px/36px 'roboto', sans-serif;
+		box-sizing: border-box;
+	}
+
+	.pc__articles-also .pc__vertical-carousel .vc-shell .vc-block .item .add2cart:before {
+		left: 12px;
+	}
+}

@@ -25,7 +25,11 @@ div.news-detail img.detail_picture
 @media screen and (min-width: 1019px) {
 
 	.pc__articles-also .pc__vertical-carousel .vc-shell .vc-block{
-		height: 576px;
+		height: auto;
+	}
+
+	.pc__articles-also.is-carousel .pc__vertical-carousel .vc-shell .vc-block{
+		height: 504px;
 	}
 
 	.pc__articles-also .pc__vertical-carousel .vc-shell .vc-ctrl .slick-prev,
