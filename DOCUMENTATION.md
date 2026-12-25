@@ -3,7 +3,7 @@
 > Интернет-магазин на 1С-Битрикс (polimer-vrn.ru).
 > Документ поддерживается агентом: при изменениях в проекте — **обновлять этот файл**.
 
-Последнее обновление: 2026-12-23 (раздел «Новости» и копирайт 2007 — текущий год)
+Последнее обновление: 2026-12-25 (локально забраны правки прода: 301 с демо-/about/, robots.txt, SEO отзывов)
 
 ## 1. Окружения
 
@@ -219,8 +219,10 @@ nginx, отдельно для каждого сайта:
 ```nginx
 proxy_connect_timeout 600;
 proxy_send_timeout 600;
-proxy_read_timeout 600;
+proxy_read_timeout 600;   # на dev с 2026-12-25 — 6000
 ```
+
+2026-12-25 на dev шаги `mode=import` с `goods_1_101` обрывались ответом 504 ровно через 600 с, поэтому в dev-vhost `proxy_read_timeout` поднят до 6000. Бэкап: `dev.polimer-vrn.ru.includes.bak-20261225`. На prod осталось 600.
 
 Apache, общие для prod и dev:
 
@@ -386,6 +388,7 @@ rm -rf bitrix/cache/* bitrix/managed_cache/*
 | Меню каталога **V6** (единственный вариант) | `bitrix/templates/main/components/bitrix/catalog.section.list/top-menu-catalog-v6/` |
 | Подключение меню | `bitrix/templates/main/header.php` → шаблон `top-menu-catalog-v6` |
 | Кастомные стили | `bitrix/templates/main/css/custom.css` |
+| Отступы текста слайдера на главной | как на metprof-vrn.ru: `padding: 0 0 0 20px`, заголовок `margin: 17px 0`; до 1319px заголовок `10px 0` и текст `margin-bottom: 25px`; до 659px `padding: 0 10px 0 0`. Правила в `template_styles.css` и `css/custom.css` |
 | Мобильная вёрстка отзывов | `bitrix/templates/main/components/bitrix/news.list/reviews/style.css` |
 | Публичные характеристики (карточка + сравнение) | `bitrix/php_interface/polimer_catalog_props.php` — все заполненные свойства, кроме Avito/Ozon/маркетплейс/служебных |
 | Экспорт Яндекс: фильтр по складам | `bitrix/php_interface/include/catalog_export/yandex_{setup,run}.php` + `polimer_yandex_export_stock.php` |
@@ -473,7 +476,8 @@ tail -f bitrix/cache/polimer/catalog_image_audit_build.log
 ## 13. SEO (2026-09-19)
 
 - На всех страницах шаблона: canonical на `https://polimer-vrn.ru`, Open Graph и Schema.org `OnlineStore` + `WebSite` (поиск по сайту). На карточке товара — `Product` с ценой, наличием и фото; в разделе каталога — `ItemList`. На главной по-прежнему видимый H1 «Компания ООО «Полимер»».
-- `robots.txt`: `Disallow: /ozon/` и `Disallow: /catalog/detail.php`. `/catalog/detail.php` — 301 на `/catalog/`. `/about/`, `*.pdf`, `*.xls` не менялись.
+- `robots.txt`: `Disallow: /ozon/` и `Disallow: /catalog/detail.php`. `/catalog/detail.php` — 301 на `/catalog/`. С прода 2026-12-25 локально: `/about/` и `/sale/` открыты, картинки `/upload/` разрешены. `*.pdf`, `*.xls` не менялись.
+- `.htaccess`: 301 с демо-страниц `/about/contacts/`, `/about/delivery/`, `/about/howto/`, `/about/guaranty/` на рабочие разделы. На странице `/about/reviews/` заданы title и description.
 - Модуль `darneo.ozon` удалён (2026-09-19): снят с prod и remote-dev, таблицы `darneo_ozon_*` дропнуты, cron выгрузок снят. Публичная папка `/ozon/`, компоненты и шаблон уходят вместе с кодом.
 - Карта сайта: в настройках SEO-модуля каталоги `/ozon/` и `/ordercheck/` и файл `/catalog/detail.php` исключены; текущий `sitemap-files.xml` на проде почищен.
 
